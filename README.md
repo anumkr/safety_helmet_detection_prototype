@@ -60,7 +60,7 @@ This is an **early-stage prototype**, so there are important caveats:
   - Detection results may be inconsistent or inaccurate across different videos.
 
 - **Prototype Disclaimer**:  
-  - The dashboard view is **illustrative** — results are shown for learning and demonstration purposes.  
+  - The dashboard view is **illustrative**, results are shown for learning and demonstration purposes.  
   - This system should **not** be used for real-world safety compliance monitoring.
 
 - **Performance**:  
