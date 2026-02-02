@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:ital,opsz,wght@0,17..18,400..700;1,17..18,400..700&family=Roboto+Slab:wght@100..900&family=Roboto:ital,wght@0,100..900;1,100..900&family=Source+Sans+3:ital,wght@0,200..900;1,200..900&family=Source+Serif+4:ital,opsz,wght@0,8..60,200..900;1,8..60,200..900&family=Ubuntu:ital,wght@0,300;0,400;0,500;0,700;1,300;1,400;1,500;1,700&display=swap" rel="stylesheet">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI based Safety Helmet Detector</title>
+    <style>
+       body {
+        background-color: black;
+        margin: 0;
+        padding: 0;
+       }
+       
+       p {
+        font-family: "Google Sans", sans-serif;
+        font-weight: bolder;
+        color: orange;
+        font-size: 3rem;
+        text-align: center;
+        margin-top: 40px;
+       }
+
+       .bodyclass {
+        font-family: "Google Sans", sans-serif;
+        color: white;
+        font-size: 1rem;
+        text-align: center;
+        margin: 50px auto;
+        max-width: 90%;
+        line-height: 1.5;
+       }
+
+       #btn {
+        display: block;
+        text-decoration: none;
+        background: linear-gradient(45deg, orange, yellow);
+        color: black;              
+        padding: 10px 20px;       
+        border: none;              
+        border-radius: 20px;        
+        cursor: pointer;           
+        font-size: 16px;           
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        margin: 40px auto;
+        text-align: center;
+        width: fit-content;
+       }
+
+       #btn:hover {
+        transform: scale(1.05);    
+        box-shadow: 0 4px 12px rgba(0,0,0,0.2); 
+       }
+
+       .borderbox {
+        color: orange;
+        border-style: dashed;
+        height: auto;
+        min-height: 300px;
+        width: 90%;
+        max-width: 800px;
+        text-align: center;
+        margin: 0 auto;
+        margin-top: 40px;
+        box-sizing: border-box;
+        padding: 20px;
+       }
+
+       .subhead {
+        color: white;
+       }
+
+       .mainhead {
+        margin-top: 10px;
+       }
+
+       .upload {
+        height: 100px;
+        width: 100px;
+        background-image: url("upload.png");
+        background-size: contain; 
+        background-repeat: no-repeat;
+        background-position: center;
+        margin: 40px auto 20px auto;
+        display: block;
+        border: none;
+        background-color: transparent;
+        cursor: pointer;
+       }
+
+       #videoPreview {
+        display: none;
+        margin: 20px auto;
+        max-width: 90%;
+        height: auto;
+      }
+
+       #status {
+        color: white;
+        text-align: center;
+        margin-top: 20px;
+        font-family: "Google Sans", sans-serif;
+       }
+
+      
+       @media (max-width: 768px) {
+        p {
+          font-size: 2rem;
+        }
+        .bodyclass {
+          font-size: 0.9rem;
+        }
+        #btn {
+          font-size: 0.9rem;
+          padding: 10px 20px;
+          font-weight: bolder;
+        }
+       }
+
+       @media (max-width: 480px) {
+        p {
+          font-size: 1.5rem;
+        }
+        .bodyclass {
+          font-size: 0.8rem;
+        }
+       }
+    </style>
+</head>
+<body>
+
+    <p>Upload Video Footage</p>
+    <p class="bodyclass">Select a video file from your workplace surveillance system for analysis.</p>
+    <div class="borderbox">
+        <button class="upload" onclick="document.getElementById('videoInput').click();"></button>
+        <input type="file" id="videoInput" accept="video/mp4" style="display:none">
+        <video id="videoPreview" controls></video>
+
+        <div class="mainhead">Click on icon to upload video</div>
+        <div class="subhead">Supports MP4 Format</div>
+    </div>
+    <button id="btn">Analyse Footage</button>
+    <div id="status"></div>
+
+    <script>
+      const btn = document.getElementById('btn');
+      const statusDiv = document.getElementById('status');
+      const videoInput = document.getElementById('videoInput');
+      const videoPreview = document.getElementById('videoPreview');
+
+      btn.addEventListener('click', async (e) => {
+        e.preventDefault();
+        if (videoInput.files.length === 0) {
+          alert("Please upload a video first!");
+          return;
+        }
+
+        statusDiv.textContent = "Analyzing video... please wait.";
+
+        const formData = new FormData();
+        formData.append("file", videoInput.files[0]);
+
+        try {
+          const response = await fetch("http://127.0.0.1:8000/analyze", {
+            method: "POST",
+            body: formData
+          });
+
+          console.log("Response status:", response.status);
+
+          const result = await response.json();
+          console.log("Analysis result:", result);
+
+          if (result && result.frames_processed) {
+            localStorage.setItem("analysisResults", JSON.stringify(result));
+            console.log("Saved to localStorage:", localStorage.getItem("analysisResults"));
+
+            statusDiv.textContent = "Analysis complete. Redirecting to dashboard...";
+            window.location.href = "dashboard.html"; 
+          } else {
+            statusDiv.textContent = "No valid analysis results. Check backend.";
+            console.error("Invalid result:", result);
+          }
+        } catch (err) {
+          console.error("Error analyzing video:", err);
+          alert("Failed to analyze video. Check backend logs.");
+          statusDiv.textContent = "Error during analysis.";
+        }
+      });
+
+      videoInput.addEventListener('change', function() {
+        if (videoInput.files.length > 0) {
+          const file = videoInput.files[0];
+          console.log("Video selected:", file.name, file.size, "bytes");
+          const url = URL.createObjectURL(file);
+          videoPreview.src = url;
+          videoPreview.style.display = "block";
+        }
+      });
+</script>
+
+</body>
+</html>

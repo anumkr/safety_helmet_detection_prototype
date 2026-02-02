@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Safety Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { 
+        background:#0d0d0d; 
+        color:#fff; 
+        margin:0; 
+        font-family:"Google Sans",sans-serif; 
+    }
+    header { 
+        padding:20px; 
+        text-align:center; 
+        color:orange; 
+        font-weight:700; 
+        font-size:3rem; 
+    }
+    .container { 
+        max-width:1100px; 
+        margin:0 auto; 
+        padding:20px; 
+    }
+    .upload { 
+        margin: 24px 0; 
+        padding:16px; 
+        background:#121212; 
+        border-radius:12px; 
+        border:1px solid #333; 
+    }
+    button { 
+        background: linear-gradient(45deg, orange, yellow); 
+        color:black; 
+        border:none; 
+        border-radius:20px; 
+        padding:10px 16px; 
+        font-weight:700; 
+        cursor:pointer; 
+    }
+    .grid { 
+        display:grid; 
+        grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); 
+        gap:16px; 
+    }
+    .card { 
+        background:#1a1a1a; 
+        border-radius:12px; 
+        padding:16px; 
+        border:1px dashed #ffa500; 
+    }
+    .label { 
+        color:#ccc; 
+        font-size:0.9rem; 
+    }
+    .value { 
+        color:#ffa500; 
+        font-size:1.6rem; 
+        font-weight:700; 
+    }
+    table { 
+        width:100%; 
+        border-collapse:collapse; 
+        margin-top:16px; 
+    }
+    th, td { 
+        border-bottom:1px solid #333; 
+        padding:8px; 
+        text-align:left; 
+    }
+    th { 
+        color:#ffa500; 
+    }
+    .hint { 
+        color:#888; 
+        font-size:0.85rem; 
+        margin-top:8px; 
+    }
+  </style>
+</head>
+<body>
+  <header>Safety Management Dashboard</header>
+  <div class="container">
+
+    <div class="grid">
+      <div class="card"><div class="label">Frames processed</div><div id="frames" class="value">—</div></div>
+      <div class="card"><div class="label">Persons detected</div><div id="persons" class="value">—</div></div>
+      <div class="card"><div class="label">Wearing helmets</div><div id="withHelmet" class="value">—</div></div>
+      <div class="card"><div class="label">Not wearing helmets</div><div id="withoutHelmet" class="value">—</div></div>
+      <div class="card"><div class="label">Compliance</div><div id="compliance" class="value">—%</div></div>
+    </div>
+
+    <div class="card" style="margin-top:16px;">
+      <div class="label">Violations (recent)</div>
+      <table>
+        <thead><tr><th>Frame</th><th>Count</th></tr></thead>
+        <tbody id="violationsBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+  function updateDashboard(data) {
+    document.getElementById('frames').textContent = data.frames_processed ?? '—';
+    document.getElementById('persons').textContent = data.persons_detected ?? '—';
+    document.getElementById('withHelmet').textContent = data.wearing_helmet ?? '—';
+    document.getElementById('withoutHelmet').textContent = data.not_wearing_helmet ?? '—';
+    
+    const compliance = typeof data.compliance_percent === "number"
+      ? data.compliance_percent.toFixed(2)
+      : data.compliance_percent ?? 0;
+    document.getElementById('compliance').textContent = `${compliance}%`;
+
+    const tbody = document.getElementById('violationsBody');
+    tbody.innerHTML = '';
+
+    if (data.violations && data.violations.length > 0) {
+      data.violations.forEach(v => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${v.frame}</td><td>${v.count}</td>`;
+        tbody.appendChild(tr);
+      });
+    } else {
+      tbody.innerHTML = '<tr><td colspan="2">No violations detected</td></tr>';
+    }
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    const stored = localStorage.getItem('analysisResults');
+    if (stored) {
+      try {
+        const data = JSON.parse(stored);
+        console.log("Dashboard loaded data:", data);
+        updateDashboard(data);
+      } catch (err) {
+        console.error("Failed to parse analysisResults:", err);
+        document.querySelector('.container').insertAdjacentHTML(
+          'beforeend',
+          '<p class="hint">Error loading results. Please re-run analysis.</p>'
+        );
+      }
+    } else {
+      document.querySelector('.container').insertAdjacentHTML(
+        'beforeend',
+        '<p class="hint">No analysis results found. Please upload a video first.</p>'
+      );
+    }
+  });
+</script>
+
+
+</body>
+</html>

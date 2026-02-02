@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:ital,opsz,wght@0,17..18,400..700;1,17..18,400..700&family=Roboto+Slab:wght@100..900&family=Roboto:ital,wght@0,100..900;1,100..900&family=Source+Sans+3:ital,wght@0,200..900;1,200..900&family=Source+Serif+4:ital,opsz,wght@0,8..60,200..900;1,8..60,200..900&family=Ubuntu:ital,wght@0,300;0,400;0,500;0,700;1,300;1,400;1,500;1,700&display=swap" rel="stylesheet">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI based Safety Helmet Detector</title>
+    <style>
+       body {
+        background-color: black;
+        margin: 0;
+        padding: 0;
+       }
+       
+       p {
+        font-family: "Google Sans", sans-serif;
+        font-weight: bolder;
+        color: orange;
+        font-size: 3rem;
+        text-align: center;
+        margin-top: 40px;
+       }
+
+       .logo {
+        display: block;
+        height: 100px;
+        margin: 20px auto;
+       }
+
+       .subheading {
+        font-family: "Google Sans", sans-serif;
+        font-weight: bolder;
+        color: orange;
+        font-size: 1.5rem;
+        text-align: center;
+       }
+
+       .bodyclass {
+        font-family: "Google Sans", sans-serif;
+        color: white;
+        font-size: 1rem;
+        text-align: center;
+        margin: 50px auto;
+        max-width: 90%;
+        line-height: 1.5;
+       }
+
+       #btn {
+        display: block;
+        text-decoration: none;
+        background: linear-gradient(45deg, orange, yellow);
+        color: black;              
+        padding: 10px 20px;       
+        border: none;              
+        border-radius: 20px;        
+        cursor: pointer;           
+        font-size: 16px;           
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        margin: 40px auto;
+        text-align: center;
+        width: fit-content;
+        font-family: "Google Sans", sans-serif;
+        font-weight: bolder;
+       }
+
+       #btn:hover {
+        transform: scale(1.05);    
+        box-shadow: 0 4px 12px rgba(0,0,0,0.2); 
+       }
+
+       @media (max-width: 768px) {
+        p {
+          font-size: 2rem;
+        }
+        .subheading {
+          font-size: 1.2rem;
+        }
+        .bodyclass {
+          font-size: 0.9rem;
+        }
+        #btn {
+          font-size: 0.9rem;
+          padding: 10px 20px;
+        }
+       }
+
+       @media (max-width: 480px) {
+        p {
+          font-size: 1.5rem;
+        }
+        .subheading {
+          font-size: 1rem;
+        }
+        .bodyclass {
+          font-size: 0.8rem;
+        }
+        .logo {
+          height: 80px;
+        }
+       }
+    </style>
+</head>
+<body>
+    <img class="logo" src="helmet.png">
+    <p>AI Safety Helmet Detection</p>
+    <p class="subheading">Protecting Workers with Intelligent Monitoring</p>
+    <p class="bodyclass">Our Advanced AI system monitors workplace safety in real time, automatically detecting workers<br> without proper helmet protection. Upload video footage and receive instant alerts to ensure<br> compliance and prevent accidents before they happen.</p>
+    <a href="detection.html" id="btn">START DETECTION</a>
+</body>
+</html>
